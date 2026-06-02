@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "scripts": {
     "build": "node build.js",
-    "dev": "node build.js && npx serve ."
+    "dev": "node build.js && npx serve dist"
   }
 }

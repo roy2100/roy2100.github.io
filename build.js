@@ -67,9 +67,10 @@ async function main() {
     .replace(/<link href="https:\/\/fonts\.googleapis\.com[^"]*" rel="stylesheet">\n?/g, '')
     .replace('</style>', `${fontCSS}\n  </style>`);
 
-  fs.writeFileSync('index.html', html);
-  const size = (fs.statSync('index.html').size / 1024).toFixed(1);
-  process.stdout.write(`Built index.html — ${size} KiB\n`);
+  fs.mkdirSync('dist', { recursive: true });
+  fs.writeFileSync(path.join('dist', 'index.html'), html);
+  const size = (fs.statSync(path.join('dist', 'index.html')).size / 1024).toFixed(1);
+  process.stdout.write(`Built dist/index.html — ${size} KiB\n`);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

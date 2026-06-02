@@ -1,5 +1,5 @@
 # Build output
-index.html
+dist/
 
 # Build cache
 src/.fonts.cache.css
@@ -86,7 +86,6 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
 .output
 
 # Gatsby files
@@ -147,3 +146,4 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+.DS_Store
