@@ -55,7 +55,6 @@
       gap: 10px;
       text-decoration: none;
       width: 96px;
-      cursor: pointer;
       position: relative;
     }
 
@@ -91,6 +90,44 @@
       transform: scale(0.95);
     }
 
+    /* Icon link wrapper */
+    .icon-link {
+      position: relative;
+      display: block;
+      text-decoration: none;
+    }
+
+    /* GitHub badge on icon corner */
+    .gh-badge {
+      position: absolute;
+      top: 70px;
+      right: -3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.96);
+      color: #1c1c1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 1px 5px rgba(0,0,0,0.2),
+        0 0 0 0.5px rgba(0,0,0,0.06);
+      transition: transform 0.15s ease, background 0.15s ease;
+      z-index: 5;
+    }
+
+    .gh-badge:hover {
+      background: #fff;
+      transform: scale(1.12);
+    }
+
+    .gh-badge svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
     /* Name */
     .app-name {
       font-size: 11.5px;
@@ -100,7 +137,10 @@
       line-height: 1.4;
       word-break: break-word;
       max-width: 76px;
+      text-decoration: none;
     }
+
+    .app-name:hover { color: var(--text-primary); }
 
     /* WIP badge overlay */
     .wip-dot {
@@ -171,11 +211,12 @@
     }
 
     footer a {
-      color: inherit;
+      color: var(--text-secondary);
+      font-weight: 500;
       text-decoration: none;
     }
 
-    footer a:hover { color: var(--text-secondary); }
+    footer a:hover { color: var(--text-primary); }
 
     @media (max-width: 480px) {
       .apps { gap: 24px 28px; padding: 0 16px 60px; }
@@ -190,15 +231,20 @@
   </main>
 
   <script>
+    const GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
+
     function render(projects) {
       const container = document.getElementById('apps');
       container.innerHTML = projects.map(p => `
-          <a class="app" href="${p.demo}" target="_blank" rel="noopener">
-            <div class="icon" style="--icon-color: ${p.color};">${p.label}</div>
+          <div class="app">
+            <a class="icon-link" href="${p.demo}" target="_blank" rel="noopener">
+              <div class="icon" style="--icon-color: ${p.color};">${p.label}</div>
+            </a>
             ${p.wip ? '<span class="wip-dot"></span>' : ''}
-            <span class="app-name">${p.name}</span>
+            ${p.github ? `<a class="gh-badge" href="${p.github}" target="_blank" rel="noopener" aria-label="${p.name} on GitHub">${GH_ICON}</a>` : ''}
+            <a class="app-name" href="${p.demo}" target="_blank" rel="noopener">${p.name}</a>
             <div class="tooltip">${p.description}</div>
-          </a>
+          </div>
         `).join('');
     }
     /* __DATA_LOAD_START__ */
@@ -207,7 +253,7 @@
   </script>
 
   <footer>
-    <a href="https://github.com/roy2100" target="_blank" rel="noopener">@roy2100</a>
+    Crafted by <a href="https://github.com/roy2100" target="_blank" rel="noopener">@roy2100</a>
   </footer>
 
 </body>

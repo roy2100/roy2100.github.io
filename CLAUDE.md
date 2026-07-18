@@ -27,3 +27,10 @@ Deployed via Cloudflare Pages. Build command: `node build.js`. Output directory:
 ## Adding a project
 
 Edit `projects.json` — no code changes needed. The build will pick it up automatically.
+
+## Design principles
+
+Keep the site as minimal as possible. It is intentionally a single, quiet page — an
+Apple-style app grid plus a one-line footer. Prefer removing over adding. Before
+introducing new UI (sections, headings, extra text, badges, animations), question
+whether it earns its place; when in doubt, leave it out.

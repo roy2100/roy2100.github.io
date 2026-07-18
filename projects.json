@@ -16,5 +16,23 @@
     "demo": "https://roy2100.github.io/pi-calculator/",
     "github": "https://github.com/roy2100/pi-calculator",
     "wip": false
+  },
+  {
+    "name": "FeedOverflow",
+    "label": "F",
+    "description": "A self-hosted, full-stack RSS reader with a clean reading-first UI, full-text article extraction, a podcast player, and a built-in MCP server that lets an LLM (Claude, etc.) read and manage your feeds as tools.",
+    "color": "#ff9500",
+    "demo": "https://demo.royl.uk:8443/",
+    "github": "https://github.com/roy2100/feedoverflow",
+    "wip": false
+  },
+  {
+    "name": "Blog",
+    "label": "B",
+    "description": "My personal blog — a place for random thoughts and technical articles.",
+    "color": "#34c759",
+    "demo": "https://blog.royl.uk/",
+    "github": "https://github.com/roy2100/blog-roy",
+    "wip": false
   }
 ]
