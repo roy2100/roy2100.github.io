@@ -1,38 +1,75 @@
 [
   {
-    "name": "李志音乐播放器",
-    "label": "L",
-    "description": "一个 Apple Music 风格的李志音乐播放器",
-    "color": "#ff3b30",
-    "demo": "https://roy2100.github.io/lizhi_song_player/",
-    "github": "https://github.com/roy2100/lizhi_song_player",
-    "wip": false
+    "id": "underreact",
+    "name": "underreact",
+    "label": "u",
+    "category": "frameworks",
+    "tagline": "Go-style, zero-magic TSX runtime",
+    "description": "A zero-VDOM, zero-dependency TypeScript frontend framework for Wails / Tauri desktop apps, PWAs, and local-first tools. Explicit signals, explicit ctx lifetimes, ~5 KB gzip.",
+    "stack": ["TypeScript", "TSX", "Signals", "0 deps"],
+    "color": "#006882",
+    "demo": "https://roy2100.github.io/underreact/",
+    "github": "https://github.com/roy2100/underreact"
   },
   {
-    "name": "π  Calculator",
-    "label": "π",
-    "description": "A high-performance π calculator running entirely in the browser via WebAssembly.",
-    "color": "#5856d6",
-    "demo": "https://roy2100.github.io/pi-calculator/",
-    "github": "https://github.com/roy2100/pi-calculator",
-    "wip": false
+    "id": "gitnap",
+    "name": "GitNap",
+    "label": "G",
+    "category": "desktop",
+    "tagline": "Minimal local Git GUI for macOS",
+    "description": "A fast, native macOS Git companion without the Electron tax. Inspect working changes, syntax-highlighted diffs, virtualized history, and cross-repo activity.",
+    "stack": ["Swift", "Go", "underreact", "WKWebView"],
+    "color": "#1c1c1e",
+    "demo": "https://github.com/roy2100/gitnap/releases",
+    "demoLabel": "Releases",
+    "github": "https://github.com/roy2100/gitnap"
   },
   {
+    "id": "feedoverflow",
     "name": "FeedOverflow",
     "label": "F",
-    "description": "A self-hosted, full-stack RSS reader with a clean reading-first UI, full-text article extraction, a podcast player, and a built-in MCP server that lets an LLM (Claude, etc.) read and manage your feeds as tools.",
+    "category": "web",
+    "tagline": "Self-hosted RSS reader with MCP",
+    "description": "A self-hosted, full-stack RSS reader with a reading-first UI, full-text article extraction, a podcast player, and a built-in MCP server for LLM tool integration.",
+    "stack": ["Go", "TypeScript", "MCP", "RSS"],
     "color": "#ff9500",
     "demo": "https://demo.royl.uk:8443/",
-    "github": "https://github.com/roy2100/feedoverflow",
-    "wip": false
+    "github": "https://github.com/roy2100/feedoverflow"
   },
   {
+    "id": "pi-calculator",
+    "name": "π Calculator",
+    "label": "π",
+    "category": "web",
+    "tagline": "In-browser WebAssembly π engine",
+    "description": "A high-performance π calculator running entirely in the browser via WebAssembly.",
+    "stack": ["WebAssembly", "TypeScript"],
+    "color": "#5856d6",
+    "demo": "https://roy2100.github.io/pi-calculator/",
+    "github": "https://github.com/roy2100/pi-calculator"
+  },
+  {
+    "id": "lizhi-player",
+    "name": "李志音乐播放器",
+    "label": "L",
+    "category": "web",
+    "tagline": "Apple Music-styled web player",
+    "description": "一个 Apple Music 风格的李志音乐播放器。",
+    "stack": ["Web Audio", "TypeScript"],
+    "color": "#ff3b30",
+    "demo": "https://roy2100.github.io/lizhi_song_player/",
+    "github": "https://github.com/roy2100/lizhi_song_player"
+  },
+  {
+    "id": "blog",
     "name": "Blog",
     "label": "B",
+    "category": "writing",
+    "tagline": "Notes, essays & engineering logs",
     "description": "My personal blog — a place for random thoughts and technical articles.",
+    "stack": ["Astro", "Markdown"],
     "color": "#34c759",
     "demo": "https://blog.royl.uk/",
-    "github": "https://github.com/roy2100/blog-roy",
-    "wip": false
+    "github": "https://github.com/roy2100/blog-roy"
   }
 ]
