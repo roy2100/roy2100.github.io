@@ -3,17 +3,23 @@ import { Icon } from "underreact/x/icon";
 import { Dialog } from "underreact/x/ui/dialog";
 import { Tabs } from "underreact/x/ui/tabs";
 import rawProjects from "../projects.json";
-import { ArrowUpRightIcon, CodeIcon, SearchIcon, XIcon } from "./icons";
+import { ArrowUpRightIcon, CodeIcon, SearchIcon } from "./icons";
 
 type Category = "all" | "frameworks" | "desktop" | "web" | "writing";
+
+interface ProjectSpec {
+  label: string;
+  value: string;
+}
 
 interface Project {
   id: string;
   name: string;
-  label: string;
+  shortTag: string;
   category: Exclude<Category, "all">;
   tagline: string;
   description: string;
+  specs: ProjectSpec[];
   stack: string[];
   color: string;
   demo: string;
@@ -33,15 +39,21 @@ const CATEGORY_TABS = [
 
 export function App(_props: Record<string, never>, ctx: Context) {
   const category = signal<Category>("all");
-  const selected = signal<Project | null>(null);
+  const selectedId = signal<string>(PROJECTS[0]?.id ?? "");
   const paletteOpen = signal(false);
   const query = signal("");
-  const activeIndex = signal(0);
+  const paletteIndex = signal(0);
 
   const visibleProjects = computed(() => {
     const cat = category.get();
     if (cat === "all") return PROJECTS;
     return PROJECTS.filter((p) => p.category === cat);
+  });
+
+  const activeProject = computed<Project>(() => {
+    const list = visibleProjects.get();
+    const id = selectedId.get();
+    return list.find((p) => p.id === id) ?? list[0] ?? PROJECTS[0];
   });
 
   const paletteMatches = computed(() => {
@@ -50,6 +62,7 @@ export function App(_props: Record<string, never>, ctx: Context) {
     return PROJECTS.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
+        p.shortTag.toLowerCase().includes(q) ||
         p.tagline.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q) ||
         p.stack.some((s) => s.toLowerCase().includes(q)),
@@ -58,13 +71,25 @@ export function App(_props: Record<string, never>, ctx: Context) {
 
   const openPalette = () => {
     query.set("");
-    activeIndex.set(0);
+    paletteIndex.set(0);
     paletteOpen.set(true);
   };
 
-  const openProject = (proj: Project) => {
+  const selectFromPalette = (proj: Project) => {
     paletteOpen.set(false);
-    selected.set(proj);
+    if (category.get() !== "all" && category.get() !== proj.category) {
+      category.set("all");
+    }
+    selectedId.set(proj.id);
+  };
+
+  const stepSelection = (delta: 1 | -1) => {
+    const list = visibleProjects.get();
+    if (list.length === 0) return;
+    const cur = activeProject.get();
+    const idx = list.findIndex((p) => p.id === cur.id);
+    const next = list[(idx + delta + list.length) % list.length];
+    selectedId.set(next.id);
   };
 
   const onGlobalKeyDown = (e: KeyboardEvent) => {
@@ -77,15 +102,36 @@ export function App(_props: Record<string, never>, ctx: Context) {
       }
       return;
     }
+
+    if (paletteOpen.get()) return;
     if (
-      e.key === "/" &&
-      !paletteOpen.get() &&
-      selected.get() === null &&
-      !(e.target instanceof HTMLInputElement) &&
-      !(e.target instanceof HTMLTextAreaElement)
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLTextAreaElement
     ) {
+      return;
+    }
+
+    if (e.key === "/") {
       e.preventDefault();
       openPalette();
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "j") {
+      e.preventDefault();
+      stepSelection(1);
+      return;
+    }
+    if (e.key === "ArrowUp" || e.key === "k") {
+      e.preventDefault();
+      stepSelection(-1);
+      return;
+    }
+    if (
+      e.key === "Enter" &&
+      !(e.target instanceof HTMLButtonElement) &&
+      !(e.target instanceof HTMLAnchorElement)
+    ) {
+      window.open(activeProject.get().demo, "_blank", "noreferrer");
     }
   };
 
@@ -93,153 +139,162 @@ export function App(_props: Record<string, never>, ctx: Context) {
   ctx.defer(() => window.removeEventListener("keydown", onGlobalKeyDown));
 
   return (
-    <div class="studio-shell">
-      <header class="studio-header">
-        <div class="studio-brand">
-          <h1 class="studio-title">roy2100 studio</h1>
-          <span class="studio-sub">Open-source works</span>
-        </div>
-        <button
-          type="button"
-          class="cmd-trigger"
-          aria-label="Search projects"
-          onClick={openPalette}
-        >
-          <Icon icon={SearchIcon} size={14} />
-          <span>Quick jump</span>
-          <span class="kbd">⌘K</span>
-        </button>
-      </header>
+    <div class="viewport">
+      <div class="console">
+        <header class="console-head">
+          <div class="studio-mark">
+            <h1 class="studio-name">roy2100 studio</h1>
+            <span class="studio-motto">Small, explicit open-source software.</span>
+          </div>
 
-      <main class="studio-main">
-        <Tabs
-          value={category}
-          onValueChange={(v) => category.set(v)}
-          options={CATEGORY_TABS}
-          class="cat-tabs"
-          tabClass="cat-tab"
-          aria-label="Filter projects by category"
-        />
+          <div class="head-controls">
+            <Tabs
+              value={category}
+              onValueChange={(v) => {
+                category.set(v);
+                const list = v === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === v);
+                if (list.length && !list.some((p) => p.id === selectedId.get())) {
+                  selectedId.set(list[0].id);
+                }
+              }}
+              options={CATEGORY_TABS}
+              class="cat-tabs"
+              tabClass="cat-tab"
+              aria-label="Filter projects"
+            />
+            <button
+              type="button"
+              class="cmd-btn"
+              aria-label="Search projects"
+              onClick={openPalette}
+            >
+              <Icon icon={SearchIcon} size={13} />
+              <span class="kbd">⌘K</span>
+            </button>
+          </div>
+        </header>
 
-        <div class="apps" role="list">
-          <For each={visibleProjects} key={(p) => p.id}>
-            {(item) => (
-              <div class="app" role="listitem">
-                <button
-                  type="button"
-                  class="icon-btn"
-                  aria-label={() => `Inspect ${item.get().name}`}
-                  onClick={() => openProject(item.get())}
-                >
-                  <div
-                    class="icon"
-                    style={() => ({ backgroundColor: item.get().color })}
+        <main class="console-body">
+          <aside class="index-col" aria-label="Projects index">
+            <div class="index-list">
+              <For each={visibleProjects} key={(p) => p.id}>
+                {(item) => (
+                  <button
+                    type="button"
+                    class="index-row"
+                    data-active={() =>
+                      activeProject.get().id === item.get().id ? "" : undefined
+                    }
+                    style={() => ({ "--row-color": item.get().color })}
+                    onMouseEnter={() => selectedId.set(item.get().id)}
+                    onClick={() => selectedId.set(item.get().id)}
                   >
-                    {() => item.get().label}
-                  </div>
-                  <span class="app-name">{() => item.get().name}</span>
-                </button>
+                    <span class="row-left">
+                      <span
+                        class="row-dot"
+                        style={() => ({ backgroundColor: item.get().color })}
+                      />
+                      <span class="row-name">{() => item.get().name}</span>
+                    </span>
+                    <span class="row-tag">{() => item.get().shortTag}</span>
+                  </button>
+                )}
+              </For>
+            </div>
+          </aside>
+
+          <section class="specimen-col" aria-label="Project specification">
+            <div
+              class="specimen-accent"
+              style={() => ({ backgroundColor: activeProject.get().color })}
+            />
+            <div class="specimen-inner">
+              <div class="specimen-top">
+                <div>
+                  <h2 class="specimen-title">{() => activeProject.get().name}</h2>
+                  <p class="specimen-tagline">{() => activeProject.get().tagline}</p>
+                </div>
+                <span class="specimen-cat">{() => activeProject.get().category}</span>
+              </div>
+
+              <div class="spec-grid">
+                {() =>
+                  activeProject.get().specs.map((spec) => (
+                    <div class="spec-cell">
+                      <div class="spec-val">{spec.value}</div>
+                      <div class="spec-label">{spec.label}</div>
+                    </div>
+                  ))
+                }
+              </div>
+
+              <p class="specimen-desc">{() => activeProject.get().description}</p>
+
+              <div class="stack-row">
+                {() =>
+                  activeProject.get().stack.map((tech) => (
+                    <span class="stack-chip">{tech}</span>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div class="specimen-actions">
+              <div class="action-group">
                 <a
-                  class="gh-link"
-                  href={() => item.get().github}
+                  class="btn btn-primary"
+                  href={() => activeProject.get().demo}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  GitHub
+                  <span>{() => activeProject.get().demoLabel ?? "Open"}</span>
+                  <Icon icon={ArrowUpRightIcon} size={15} />
+                </a>
+                <a
+                  class="btn"
+                  href={() => activeProject.get().github}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Icon icon={CodeIcon} size={15} />
+                  <span>GitHub</span>
                 </a>
               </div>
-            )}
-          </For>
-        </div>
-      </main>
 
-      <footer class="studio-footer">
-        <span>roy2100 studio</span>
-        {" — Built with "}
-        <a
-          href="https://roy2100.github.io/underreact/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          underreact
-        </a>
+              <div class="key-hints" aria-hidden="true">
+                <span class="key-hint">
+                  <span class="kbd">↑</span>
+                  <span class="kbd">↓</span>
+                  <span>select</span>
+                </span>
+                <span class="key-hint">
+                  <span class="kbd">↵</span>
+                  <span>open</span>
+                </span>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <footer class="console-foot">
+        <span>
+          roy2100 studio — built with{" "}
+          <a
+            href="https://roy2100.github.io/underreact/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            underreact
+          </a>
+        </span>
+        <span>{() => `${visibleProjects.get().length} / ${PROJECTS.length} works`}</span>
       </footer>
-
-      <Dialog
-        open={() => selected.get() !== null}
-        onClose={() => selected.set(null)}
-        overlayClass="sheet-overlay"
-        contentClass="sheet-content"
-        aria-label="Project details"
-      >
-        <>
-          {() => {
-            const proj = selected.get();
-            if (!proj) return null;
-            return (
-              <>
-                <div class="sheet-head">
-                  <div class="sheet-identity">
-                    <div
-                      class="sheet-icon"
-                      style={{ backgroundColor: proj.color }}
-                    >
-                      {proj.label}
-                    </div>
-                    <div>
-                      <h2 class="sheet-title">{proj.name}</h2>
-                      <div class="sheet-tagline">{proj.tagline}</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    class="close-btn"
-                    aria-label="Close project details"
-                    onClick={() => selected.set(null)}
-                  >
-                    <Icon icon={XIcon} size={16} />
-                  </button>
-                </div>
-
-                <div class="sheet-body">
-                  <p class="sheet-desc">{proj.description}</p>
-                  <div class="stack-list">
-                    {proj.stack.map((tech) => (
-                      <span class="stack-pill">{tech}</span>
-                    ))}
-                  </div>
-                </div>
-
-                <div class="sheet-actions">
-                  <a
-                    class="action-btn action-btn-primary"
-                    href={proj.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>{proj.demoLabel ?? "Open"}</span>
-                    <Icon icon={ArrowUpRightIcon} size={15} />
-                  </a>
-                  <a
-                    class="action-btn"
-                    href={proj.github}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <Icon icon={CodeIcon} size={15} />
-                    <span>GitHub</span>
-                  </a>
-                </div>
-              </>
-            );
-          }}
-        </>
-      </Dialog>
 
       <Dialog
         open={paletteOpen}
         onClose={() => paletteOpen.set(false)}
-        overlayClass="sheet-overlay"
+        overlayClass="dialog-overlay"
         contentClass="palette-content"
         aria-label="Quick jump to project"
       >
@@ -254,19 +309,19 @@ export function App(_props: Record<string, never>, ctx: Context) {
             if (matches.length === 0) return;
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              activeIndex.update((i) => (i + 1) % matches.length);
+              paletteIndex.update((i) => (i + 1) % matches.length);
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
-              activeIndex.update((i) => (i - 1 + matches.length) % matches.length);
+              paletteIndex.update((i) => (i - 1 + matches.length) % matches.length);
             } else if (e.key === "Enter") {
               e.preventDefault();
-              const target = matches[activeIndex.get()] ?? matches[0];
+              const target = matches[paletteIndex.get()] ?? matches[0];
               if (target) {
                 if (e.metaKey || e.ctrlKey) {
                   window.open(target.demo, "_blank", "noreferrer");
                   paletteOpen.set(false);
                 } else {
-                  openProject(target);
+                  selectFromPalette(target);
                 }
               }
             }
@@ -275,7 +330,7 @@ export function App(_props: Record<string, never>, ctx: Context) {
           return (
             <>
               <div class="palette-input-row">
-                <Icon icon={SearchIcon} size={16} />
+                <Icon icon={SearchIcon} size={15} />
                 <input
                   ref={(el) => {
                     inputEl = el;
@@ -287,7 +342,7 @@ export function App(_props: Record<string, never>, ctx: Context) {
                   value={query}
                   onInput={(e) => {
                     query.set((e.currentTarget as HTMLInputElement).value);
-                    activeIndex.set(0);
+                    paletteIndex.set(0);
                   }}
                   onKeyDown={onInputKeyDown}
                 />
@@ -305,18 +360,16 @@ export function App(_props: Record<string, never>, ctx: Context) {
                       type="button"
                       class="palette-item"
                       data-highlighted={() =>
-                        activeIndex.get() === idx ? "" : undefined
+                        paletteIndex.get() === idx ? "" : undefined
                       }
-                      onMouseEnter={() => activeIndex.set(idx)}
-                      onClick={() => openProject(proj)}
+                      onMouseEnter={() => paletteIndex.set(idx)}
+                      onClick={() => selectFromPalette(proj)}
                     >
                       <div class="palette-left">
                         <span
-                          class="palette-badge"
+                          class="row-dot"
                           style={{ backgroundColor: proj.color }}
-                        >
-                          {proj.label}
-                        </span>
+                        />
                         <div>
                           <div class="palette-name">{proj.name}</div>
                           <div class="palette-tag">{proj.tagline}</div>

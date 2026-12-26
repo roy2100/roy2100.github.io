@@ -2,23 +2,34 @@
   {
     "id": "underreact",
     "name": "underreact",
-    "label": "u",
+    "shortTag": "TSX",
     "category": "frameworks",
-    "tagline": "Go-style, zero-magic TSX runtime",
-    "description": "A zero-VDOM, zero-dependency TypeScript frontend framework for Wails / Tauri desktop apps, PWAs, and local-first tools. Explicit signals, explicit ctx lifetimes, ~5 KB gzip.",
-    "stack": ["TypeScript", "TSX", "Signals", "0 deps"],
+    "tagline": "Go-style, zero-magic TSX runtime for client-side apps",
+    "description": "A zero-VDOM, zero-dependency TypeScript frontend framework for Wails / Tauri desktop apps, PWAs, and local-first tools. Components run once on mount; reactivity is explicit via signals and cleanup is explicit via context.",
+    "specs": [
+      { "label": "Core size", "value": "~5 KB gzip" },
+      { "label": "Dependencies", "value": "0 runtime" },
+      { "label": "Source", "value": "~2.1k LOC TS" }
+    ],
+    "stack": ["TypeScript", "TSX", "Signals", "x/ui", "0 deps"],
     "color": "#006882",
     "demo": "https://roy2100.github.io/underreact/",
+    "demoLabel": "Open Website",
     "github": "https://github.com/roy2100/underreact"
   },
   {
     "id": "gitnap",
     "name": "GitNap",
-    "label": "G",
+    "shortTag": "macOS",
     "category": "desktop",
-    "tagline": "Minimal local Git GUI for macOS",
-    "description": "A fast, native macOS Git companion without the Electron tax. Inspect working changes, syntax-highlighted diffs, virtualized history, and cross-repo activity.",
-    "stack": ["Swift", "Go", "underreact", "WKWebView"],
+    "tagline": "Fast, minimal local Git GUI for macOS without the Electron tax",
+    "description": "Native macOS Git companion built on a Swift WKWebView shell, pure Go core, and underreact UI. Inspect working changes, syntax-highlighted diffs, virtualized history, and cross-repo activity.",
+    "specs": [
+      { "label": "Architecture", "value": "Swift + Go" },
+      { "label": "JS payload", "value": "-49.5% gzip" },
+      { "label": "Platform", "value": "macOS Universal" }
+    ],
+    "stack": ["Swift", "Go", "underreact", "WKWebView", "Shiki"],
     "color": "#1c1c1e",
     "demo": "https://github.com/roy2100/gitnap/releases",
     "demoLabel": "Releases",
@@ -27,49 +38,73 @@
   {
     "id": "feedoverflow",
     "name": "FeedOverflow",
-    "label": "F",
+    "shortTag": "Go + MCP",
     "category": "web",
-    "tagline": "Self-hosted RSS reader with MCP",
-    "description": "A self-hosted, full-stack RSS reader with a reading-first UI, full-text article extraction, a podcast player, and a built-in MCP server for LLM tool integration.",
+    "tagline": "Self-hosted RSS reader with full-text extraction and MCP server",
+    "description": "A self-hosted, full-stack RSS reader with a reading-first UI, full-text article extraction, a podcast player, and a built-in MCP server that lets LLMs read and manage feeds as tools.",
+    "specs": [
+      { "label": "AI interface", "value": "Built-in MCP" },
+      { "label": "Media", "value": "Articles + Podcasts" },
+      { "label": "Deployment", "value": "Self-hosted" }
+    ],
     "stack": ["Go", "TypeScript", "MCP", "RSS"],
-    "color": "#ff9500",
+    "color": "#d97706",
     "demo": "https://demo.royl.uk:8443/",
+    "demoLabel": "Open Demo",
     "github": "https://github.com/roy2100/feedoverflow"
   },
   {
     "id": "pi-calculator",
     "name": "π Calculator",
-    "label": "π",
+    "shortTag": "WASM",
     "category": "web",
-    "tagline": "In-browser WebAssembly π engine",
-    "description": "A high-performance π calculator running entirely in the browser via WebAssembly.",
+    "tagline": "High-performance π computation running entirely in the browser",
+    "description": "Computes digits of π locally inside your browser using WebAssembly, with no server round-trips or external compute.",
+    "specs": [
+      { "label": "Engine", "value": "WebAssembly" },
+      { "label": "Execution", "value": "100% local" },
+      { "label": "Interface", "value": "Web App" }
+    ],
     "stack": ["WebAssembly", "TypeScript"],
-    "color": "#5856d6",
+    "color": "#4f46e5",
     "demo": "https://roy2100.github.io/pi-calculator/",
+    "demoLabel": "Open App",
     "github": "https://github.com/roy2100/pi-calculator"
   },
   {
     "id": "lizhi-player",
     "name": "李志音乐播放器",
-    "label": "L",
+    "shortTag": "Audio",
     "category": "web",
     "tagline": "Apple Music-styled web player",
-    "description": "一个 Apple Music 风格的李志音乐播放器。",
+    "description": "一个 Apple Music 风格的李志音乐播放器，专注干净的曲目浏览与播放体验。",
+    "specs": [
+      { "label": "Playback", "value": "Web Audio" },
+      { "label": "Form", "value": "Web Player" },
+      { "label": "License", "value": "Open source" }
+    ],
     "stack": ["Web Audio", "TypeScript"],
-    "color": "#ff3b30",
+    "color": "#dc2626",
     "demo": "https://roy2100.github.io/lizhi_song_player/",
+    "demoLabel": "Open Player",
     "github": "https://github.com/roy2100/lizhi_song_player"
   },
   {
     "id": "blog",
     "name": "Blog",
-    "label": "B",
+    "shortTag": "Astro",
     "category": "writing",
-    "tagline": "Notes, essays & engineering logs",
-    "description": "My personal blog — a place for random thoughts and technical articles.",
-    "stack": ["Astro", "Markdown"],
-    "color": "#34c759",
+    "tagline": "Personal notes, essays, and engineering logs",
+    "description": "My personal blog — static HTML compiled from Markdown with Astro for zero-JS reading speed and clean typography.",
+    "specs": [
+      { "label": "Generator", "value": "Astro" },
+      { "label": "Initial JS", "value": "0 KB" },
+      { "label": "Content", "value": "Markdown" }
+    ],
+    "stack": ["Astro", "Markdown", "Static HTML"],
+    "color": "#15803d",
     "demo": "https://blog.royl.uk/",
+    "demoLabel": "Read Blog",
     "github": "https://github.com/roy2100/blog-roy"
   }
 ]
