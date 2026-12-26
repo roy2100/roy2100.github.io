@@ -177,6 +177,7 @@ input:focus-visible {
   background: var(--panel);
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .index-list {
@@ -255,6 +256,7 @@ input:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   position: relative;
+  min-width: 0;
 }
 
 .specimen-accent {
@@ -543,11 +545,44 @@ input:focus-visible {
 @media (max-width: 780px) {
   .viewport {
     justify-content: flex-start;
-    padding: 16px 12px 28px;
+    padding: 12px 12px 24px;
+  }
+
+  .console-head {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .head-controls {
+    display: contents;
+  }
+
+  .cmd-btn {
+    order: 2;
+    padding: 0 10px;
+  }
+
+  .cmd-btn .kbd {
+    display: none;
+  }
+
+  .cat-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    justify-content: space-between;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cat-tab {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    padding: 5px 8px;
   }
 
   .console-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: auto;
   }
 
@@ -559,6 +594,7 @@ input:focus-visible {
   .index-list {
     flex-direction: row;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .index-row {
@@ -583,24 +619,43 @@ input:focus-visible {
   }
 
   .specimen-inner {
-    padding: 20px;
+    padding: 18px 16px 16px;
+  }
+
+  .specimen-title {
+    font-size: 24px;
+  }
+
+  .specimen-tagline {
+    font-size: 14px;
   }
 
   .spec-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .spec-cell {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+    padding: 9px 10px;
   }
 
-  .spec-cell:last-child {
-    border-bottom: none;
+  .spec-val {
+    font-size: 12.5px;
+  }
+
+  .spec-label {
+    font-size: 11px;
   }
 
   .specimen-actions {
-    padding: 14px 20px;
+    padding: 12px 16px;
+  }
+
+  .action-group {
+    width: 100%;
+  }
+
+  .action-group .btn {
+    flex: 1;
   }
 
   .key-hints {
