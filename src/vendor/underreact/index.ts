@@ -2,6 +2,7 @@ export {
   signal,
   computed,
   batch,
+  untrack,
   isSignal,
   read,
   type Signal,
@@ -36,4 +37,4 @@ export {
   type RouterProps,
   type RouterInstance,
 } from "./router";
-export { Fragment } from "./jsx-runtime";
+export { Fragment, createElement, type EventHandler } from "./jsx-runtime";

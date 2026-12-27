@@ -25,7 +25,7 @@ export interface Context {
     source: ReadonlySignal<T> | (() => T),
     callback: (value: T, onCleanup: (fn: () => void) => void) => void,
     options?: { immediate?: boolean },
-  ): void;
+  ): () => void;
   resource<T, S = void>(
     source: ReadonlySignal<S> | (() => S) | null,
     fetcher: (sourceVal: S, abortSignal: AbortSignal) => Promise<T>,
@@ -78,10 +78,17 @@ class ContextImpl implements Context {
 
   onMount(fn: () => void): void {
     if (this.disposed) {
+      console.warn("[underreact] ctx.onMount() called on an already-disposed Context (ignored).");
       return;
     }
     if (this.mounted) {
-      runSafely(fn, "error in ctx.onMount callback");
+      try {
+        fn();
+      } catch (err) {
+        if (!this._handleError(err)) {
+          console.error("[underreact] error in ctx.onMount callback:", err);
+        }
+      }
       return;
     }
     this.mountCallbacks.push(fn);
@@ -116,7 +123,13 @@ class ContextImpl implements Context {
         if (this.disposed) {
           return;
         }
-        runSafely(fns[i], "error in ctx.onMount callback");
+        try {
+          fns[i]();
+        } catch (err) {
+          if (!this._handleError(err)) {
+            console.error("[underreact] error in ctx.onMount callback:", err);
+          }
+        }
       }
       for (const child of Array.from(this.children)) {
         child._flushMounts();
@@ -148,6 +161,8 @@ class ContextImpl implements Context {
     }
 
     // Run registered defer callbacks in LIFO order, isolating errors and tracking.
+    this.mountCallbacks.length = 0;
+    this.errorHandler = null;
     untrack(() => {
       const defersSnapshot = this.defers.splice(0, this.defers.length);
       for (let i = defersSnapshot.length - 1; i >= 0; i -= 1) {
@@ -160,9 +175,10 @@ class ContextImpl implements Context {
     source: ReadonlySignal<T> | (() => T),
     callback: (value: T, onCleanup: (fn: () => void) => void) => void,
     options?: { immediate?: boolean },
-  ): void {
+  ): () => void {
     if (this.disposed) {
-      return;
+      console.warn("[underreact] ctx.watch() called on an already-disposed Context (ignored).");
+      return () => {};
     }
 
     const derived: ReadonlySignal<T> = isSignal(source) ? source : computed(source);
@@ -170,33 +186,45 @@ class ContextImpl implements Context {
     let prevValue: T;
     let activeRunCleanups: Array<() => void> = [];
     let runToken = 0;
+    let stopped = false;
 
     const flushCleanups = (): void => {
       const fns = activeRunCleanups;
       activeRunCleanups = [];
-      for (let i = fns.length - 1; i >= 0; i -= 1) {
-        runSafely(fns[i], "error in watch onCleanup callback");
-      }
+      untrack(() => {
+        for (let i = fns.length - 1; i >= 0; i -= 1) {
+          runSafely(fns[i], "error in watch onCleanup callback");
+        }
+      });
     };
 
     const invoke = (value: T): void => {
-      if (this.disposed) {
+      if (this.disposed || stopped) {
         return;
       }
       flushCleanups();
+      if (this.disposed || stopped) {
+        return;
+      }
       const myToken = ++runToken;
       const onCleanup = (fn: () => void): void => {
-        if (this.disposed || myToken !== runToken) {
+        if (this.disposed || stopped || myToken !== runToken) {
           runSafely(fn, "error in late watch onCleanup callback");
           return;
         }
         activeRunCleanups.push(fn);
       };
-      untrack(() => callback(value, onCleanup));
+      try {
+        untrack(() => callback(value, onCleanup));
+      } catch (err) {
+        runToken += 1;
+        flushCleanups();
+        throw err;
+      }
     };
 
     const disposeEffect = effect(() => {
-      if (this.disposed) {
+      if (this.disposed || stopped) {
         return;
       }
       const nextValue = derived.get();
@@ -215,11 +243,18 @@ class ContextImpl implements Context {
       invoke(nextValue);
     });
 
-    this.defer(() => {
+    const stop = (): void => {
+      if (stopped) {
+        return;
+      }
+      stopped = true;
       runToken += 1;
       disposeEffect();
       flushCleanups();
-    });
+    };
+
+    this.defer(stop);
+    return stop;
   }
 
   resource<T, S = void>(

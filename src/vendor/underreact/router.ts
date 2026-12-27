@@ -1,4 +1,5 @@
 import { type Context } from "./context";
+import { type ChildValue } from "./dom";
 import { jsx, type JSX } from "./jsx-runtime";
 import { computed, signal, type ReadonlySignal } from "./signal";
 
@@ -11,12 +12,12 @@ export interface NavigateOptions {
 
 export interface RouteDefinition {
   path: string;
-  component: (props: { params: Record<string, string> }, ctx: Context) => JSX.Element;
+  component: (props: { params: Record<string, string> }, ctx: Context) => ChildValue;
 }
 
 export interface RouterProps {
   routes: RouteDefinition[];
-  fallback?: (props: { path: string }, ctx: Context) => JSX.Element;
+  fallback?: (props: { path: string }, ctx: Context) => ChildValue;
   mode?: RouterMode;
 }
 
@@ -189,8 +190,25 @@ export function createRouter(options?: {
   };
 }
 
-const defaultRouter = createRouter({ mode: "hash" });
+let _defaultRouter: RouterInstance | null = null;
 
-export const currentRoute: ReadonlySignal<string> = defaultRouter.currentRoute;
-export const navigate = defaultRouter.navigate;
-export const Router = defaultRouter.Router;
+function getDefaultRouter(): RouterInstance {
+  if (_defaultRouter === null) {
+    _defaultRouter = createRouter({ mode: "hash" });
+  }
+  return _defaultRouter;
+}
+
+export const currentRoute: ReadonlySignal<string> = {
+  __isSignal: true,
+  get: () => getDefaultRouter().currentRoute.get(),
+  peek: () => getDefaultRouter().currentRoute.peek(),
+};
+
+export function navigate(path: string, options?: NavigateOptions): void {
+  getDefaultRouter().navigate(path, options);
+}
+
+export function Router(props: RouterProps, ctx: Context): JSX.Element {
+  return getDefaultRouter().Router(props, ctx);
+}

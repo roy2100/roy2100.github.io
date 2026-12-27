@@ -25,6 +25,7 @@ export interface DialogProps {
   "aria-label"?: MaybeReactive<string | undefined>;
   "aria-labelledby"?: MaybeReactive<string | undefined>;
   "aria-describedby"?: MaybeReactive<string | undefined>;
+  render?: (api: { close: () => void }, ctx: Context) => ChildValue;
   children?: ChildValue | ((api: { close: () => void }, ctx: Context) => ChildValue);
 }
 
@@ -40,15 +41,16 @@ export function Dialog(props: DialogProps, ctx: Context): null {
     ctx,
     props.open,
     (portalCtx) => {
-      const content =
-        typeof props.children === "function"
+      const content = props.render
+        ? props.render({ close: props.onClose }, portalCtx)
+        : typeof props.children === "function" && props.children.length > 0
           ? (
               props.children as (
                 api: { close: () => void },
                 ctx: Context,
               ) => ChildValue
             )({ close: props.onClose }, portalCtx)
-          : (props.children ?? null);
+          : ((props.children as ChildValue) ?? null);
 
       return jsx(Fragment, {
         children: [
@@ -125,10 +127,13 @@ export function createConfirm<T>(): ConfirmController<T> {
       activeResolver = null;
       prev(false);
     }
-    current.set(payload);
-    return new Promise<boolean>((res) => {
-      activeResolver = res;
+    let resolver!: (value: boolean) => void;
+    const promise = new Promise<boolean>((res) => {
+      resolver = res;
     });
+    activeResolver = resolver;
+    current.set(payload);
+    return promise;
   }
 
   return {

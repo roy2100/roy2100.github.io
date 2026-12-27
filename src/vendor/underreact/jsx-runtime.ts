@@ -28,8 +28,37 @@ export function jsx(
 
 export const jsxs = jsx;
 
+export function createElement(
+  type: string | typeof FRAGMENT_SYMBOL | Component<any>,
+  props: Record<string, unknown> | null,
+  ...children: unknown[]
+): JSXElement {
+  const normalizedProps: Record<string, unknown> = {};
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "__self" || k === "__source") {
+        continue;
+      }
+      normalizedProps[k] = v;
+    }
+  }
+  if (children.length === 1) {
+    normalizedProps.children = children[0];
+  } else if (children.length > 1) {
+    normalizedProps.children = children;
+  }
+  return {
+    $$typeof: ELEMENT_SYMBOL,
+    type,
+    props: normalizedProps,
+  };
+}
+
 type Reactive<T> = T | ReadonlySignal<T> | (() => T);
 type StyleValue = string | Partial<CSSStyleDeclaration> | Record<string, string | number | null | undefined>;
+export type EventHandler<T extends Element, E extends Event> = (
+  event: E & { currentTarget: T },
+) => void;
 
 export interface DOMAttributes<T extends Element = Element> {
   children?: ChildValue;
@@ -46,48 +75,48 @@ export interface DOMAttributes<T extends Element = Element> {
   draggable?: Reactive<boolean | "true" | "false" | undefined>;
   innerHTML?: Reactive<string | undefined>;
   // Common DOM events
-  onClick?: (e: MouseEvent) => void;
-  onDblClick?: (e: MouseEvent) => void;
-  onContextMenu?: (e: MouseEvent) => void;
-  onMouseDown?: (e: MouseEvent) => void;
-  onMouseUp?: (e: MouseEvent) => void;
-  onMouseMove?: (e: MouseEvent) => void;
-  onMouseOver?: (e: MouseEvent) => void;
-  onMouseOut?: (e: MouseEvent) => void;
-  onMouseEnter?: (e: MouseEvent) => void;
-  onMouseLeave?: (e: MouseEvent) => void;
-  onWheel?: (e: WheelEvent) => void;
-  onPointerDown?: (e: PointerEvent) => void;
-  onPointerMove?: (e: PointerEvent) => void;
-  onPointerUp?: (e: PointerEvent) => void;
-  onPointerCancel?: (e: PointerEvent) => void;
-  onPointerEnter?: (e: PointerEvent) => void;
-  onPointerLeave?: (e: PointerEvent) => void;
-  onTouchStart?: (e: TouchEvent) => void;
-  onTouchMove?: (e: TouchEvent) => void;
-  onTouchEnd?: (e: TouchEvent) => void;
-  onTouchCancel?: (e: TouchEvent) => void;
-  onInput?: (e: Event) => void;
-  onChange?: (e: Event) => void;
-  onSubmit?: (e: SubmitEvent) => void;
-  onFocus?: (e: FocusEvent) => void;
-  onBlur?: (e: FocusEvent) => void;
-  onKeyDown?: (e: KeyboardEvent) => void;
-  onKeyUp?: (e: KeyboardEvent) => void;
-  onKeyPress?: (e: KeyboardEvent) => void;
-  onCopy?: (e: ClipboardEvent) => void;
-  onCut?: (e: ClipboardEvent) => void;
-  onPaste?: (e: ClipboardEvent) => void;
-  onDrag?: (e: DragEvent) => void;
-  onDragStart?: (e: DragEvent) => void;
-  onDragEnd?: (e: DragEvent) => void;
-  onDragEnter?: (e: DragEvent) => void;
-  onDragLeave?: (e: DragEvent) => void;
-  onDragOver?: (e: DragEvent) => void;
-  onDrop?: (e: DragEvent) => void;
-  onScroll?: (e: Event) => void;
-  onAnimationEnd?: (e: AnimationEvent) => void;
-  onTransitionEnd?: (e: TransitionEvent) => void;
+  onClick?: EventHandler<T, MouseEvent>;
+  onDblClick?: EventHandler<T, MouseEvent>;
+  onContextMenu?: EventHandler<T, MouseEvent>;
+  onMouseDown?: EventHandler<T, MouseEvent>;
+  onMouseUp?: EventHandler<T, MouseEvent>;
+  onMouseMove?: EventHandler<T, MouseEvent>;
+  onMouseOver?: EventHandler<T, MouseEvent>;
+  onMouseOut?: EventHandler<T, MouseEvent>;
+  onMouseEnter?: EventHandler<T, MouseEvent>;
+  onMouseLeave?: EventHandler<T, MouseEvent>;
+  onWheel?: EventHandler<T, WheelEvent>;
+  onPointerDown?: EventHandler<T, PointerEvent>;
+  onPointerMove?: EventHandler<T, PointerEvent>;
+  onPointerUp?: EventHandler<T, PointerEvent>;
+  onPointerCancel?: EventHandler<T, PointerEvent>;
+  onPointerEnter?: EventHandler<T, PointerEvent>;
+  onPointerLeave?: EventHandler<T, PointerEvent>;
+  onTouchStart?: EventHandler<T, TouchEvent>;
+  onTouchMove?: EventHandler<T, TouchEvent>;
+  onTouchEnd?: EventHandler<T, TouchEvent>;
+  onTouchCancel?: EventHandler<T, TouchEvent>;
+  onInput?: EventHandler<T, Event>;
+  onChange?: EventHandler<T, Event>;
+  onSubmit?: EventHandler<T, SubmitEvent>;
+  onFocus?: EventHandler<T, FocusEvent>;
+  onBlur?: EventHandler<T, FocusEvent>;
+  onKeyDown?: EventHandler<T, KeyboardEvent>;
+  onKeyUp?: EventHandler<T, KeyboardEvent>;
+  onKeyPress?: EventHandler<T, KeyboardEvent>;
+  onCopy?: EventHandler<T, ClipboardEvent>;
+  onCut?: EventHandler<T, ClipboardEvent>;
+  onPaste?: EventHandler<T, ClipboardEvent>;
+  onDrag?: EventHandler<T, DragEvent>;
+  onDragStart?: EventHandler<T, DragEvent>;
+  onDragEnd?: EventHandler<T, DragEvent>;
+  onDragEnter?: EventHandler<T, DragEvent>;
+  onDragLeave?: EventHandler<T, DragEvent>;
+  onDragOver?: EventHandler<T, DragEvent>;
+  onDrop?: EventHandler<T, DragEvent>;
+  onScroll?: EventHandler<T, Event>;
+  onAnimationEnd?: EventHandler<T, AnimationEvent>;
+  onTransitionEnd?: EventHandler<T, TransitionEvent>;
   // Data / ARIA / SVG / custom attributes
   [attr: `data-${string}`]: Reactive<string | number | boolean | undefined>;
   [attr: `aria-${string}`]: Reactive<string | number | boolean | undefined>;
@@ -172,8 +201,8 @@ export interface HTMLImageAttributes extends DOMAttributes<HTMLImageElement> {
   width?: Reactive<number | string | undefined>;
   height?: Reactive<number | string | undefined>;
   loading?: Reactive<"eager" | "lazy" | undefined>;
-  onLoad?: (e: Event) => void;
-  onError?: (e: Event) => void;
+  onLoad?: EventHandler<HTMLImageElement, Event>;
+  onError?: EventHandler<HTMLImageElement, Event>;
 }
 
 export interface HTMLTableCellAttributes extends DOMAttributes<HTMLTableCellElement> {
@@ -222,7 +251,7 @@ export namespace JSX {
 
   export type ElementType =
     | keyof IntrinsicElements
-    | ((props: any, ctx: Context) => Element);
+    | ((props: any, ctx: Context) => ChildValue);
 
   export interface ElementChildrenAttribute {
     children: {};

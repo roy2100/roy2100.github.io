@@ -109,19 +109,30 @@ export function bindPortal(
       host.setAttribute("data-underreact-portal", "");
       (options?.container ?? document.body).appendChild(host);
 
-      const unmountPortal = mount(host, (_props, portalCtx) =>
-        jsx(Fragment, { children: render(portalCtx) }),
-      );
-
-      onCleanup(() => {
+      let cleaned = false;
+      let unmountPortal: (() => void) | null = null;
+      const cleanup = (): void => {
+        if (cleaned) return;
+        cleaned = true;
         popEscape?.();
-        unmountPortal();
+        unmountPortal?.();
         host.remove();
         unlockScroll?.();
         if (prevFocused && prevFocused.isConnected) {
           prevFocused.focus();
         }
-      });
+      };
+
+      try {
+        unmountPortal = mount(host, (_props, portalCtx) =>
+          jsx(Fragment, { children: render(portalCtx) }),
+        );
+      } catch (err) {
+        cleanup();
+        throw err;
+      }
+
+      onCleanup(cleanup);
     },
     { immediate: true },
   );
@@ -129,6 +140,7 @@ export function bindPortal(
 
 export interface PortalProps extends PortalOptions {
   open: MaybeReactive<boolean>;
+  render?: (portalCtx: Context) => ChildValue;
   children?: ChildValue | ((portalCtx: Context) => ChildValue);
 }
 
@@ -136,10 +148,15 @@ export function Portal(props: PortalProps, ctx: Context): null {
   bindPortal(
     ctx,
     props.open,
-    (portalCtx) =>
-      typeof props.children === "function"
-        ? (props.children as (ctx: Context) => ChildValue)(portalCtx)
-        : (props.children ?? null),
+    (portalCtx) => {
+      if (props.render) {
+        return props.render(portalCtx);
+      }
+      if (typeof props.children === "function" && props.children.length > 0) {
+        return (props.children as (ctx: Context) => ChildValue)(portalCtx);
+      }
+      return (props.children as ChildValue) ?? null;
+    },
     {
       container: props.container,
       lockScroll: props.lockScroll,
