@@ -7,9 +7,11 @@
     "dev": "vite",
     "build": "node build.js",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:jsx": "node scripts/check-underreact.ts src"
   },
   "devDependencies": {
+    "oxc-parser": "^0.164.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.6"
   }

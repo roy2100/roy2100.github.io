@@ -5,11 +5,16 @@ This file provides guidance to coding agents working in `roy2100 studio` (`royl.
 ## Commands
 
 ```bash
-npm install        # install devDependencies (vite, typescript)
+npm install        # install devDependencies (vite, typescript, oxc-parser)
 npm run dev        # Vite dev server
 npm run build      # runs `node build.js` -> outputs `dist/`
 npm run typecheck  # tsc --noEmit
+npm run check:jsx  # check underreact JSX usage in src/
 ```
+
+## UI Framework (`underreact`)
+
+This project vendors underreact v1.3.1. Read `src/vendor/underreact/AGENTS.md` and `src/vendor/underreact/x/AGENTS.md` before writing or modifying `.tsx` files. Run `npm run check:jsx` after editing `.tsx` files.
 
 ## Architecture
 
